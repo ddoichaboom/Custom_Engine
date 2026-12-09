@@ -25,5 +25,9 @@ ipch/
 *.lib
 *.cso
 
+# DLL 모듈에서 복사해 오는 것 ( UpdateLib.bat 이 빌드할 때마다 다시 만든다 )
+EngineSDK/
+GameSDK/
+
 # 실행하면서 생기는 것
 imgui.ini

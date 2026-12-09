@@ -1,6 +1,13 @@
 root = true
 
+# C++ · 셰이더 소스 : UTF-8(BOM) + CRLF + 탭
+# 한글 주석이 어느 기기 · 어느 도구에서 열어도 같게 보이게 한다. ( .gitattributes 와 같은 규칙 )
 [*.{h,hpp,inl,cpp,c,hlsl,fx}]
 charset = utf-8-bom
+end_of_line = crlf
 indent_style = tab
 indent_size = 4
+insert_final_newline = true
+
+[*.{md,gitignore,gitattributes,editorconfig}]
+charset = utf-8
