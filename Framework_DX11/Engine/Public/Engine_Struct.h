@@ -2,5 +2,13 @@
 
 namespace Engine
 {
-	// 엔진이 사용할 구조체
+	// 엔진을 만들 때 실행 파일이 건네는 것
+	typedef struct tagEngineDesc
+	{
+		HINSTANCE		hInstance	= { nullptr };		// 실행 파일의 인스턴스 핸들
+		HICON			hIcon		= { nullptr };		// 창의 아이콘 ( nullptr 이면 Windows 기본 아이콘 )
+		const _tchar*	pTitle		= { nullptr };		// 제목 표시줄에 보일 글자
+		_uint			iWinSizeX	= {};				// 클라이언트 영역의 너비
+		_uint			iWinSizeY	= {};				// 클라이언트 영역의 높이
+	} ENGINE_DESC;
 }

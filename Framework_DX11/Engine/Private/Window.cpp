@@ -1,0 +1,124 @@
+﻿#include "Window.h"
+
+// 창 클래스의 이름. 등록할 때와 창을 만들 때 같은 이름을 써야 한다.
+static const _tchar*	g_pWindowClassName = TEXT("Custom_Engine_Window");
+
+// 창이 하나뿐이라, 그 창의 객체를 가리키는 포인터 하나로 찾는다.
+// ( 창이 둘 이상이 되면 창 목록을 든 주인을 가리키게 하고, 목록에서 찾는다 )
+static CWindow*			g_pWindow = { nullptr };
+
+HRESULT CWindow::Initialize(const ENGINE_DESC& EngineDesc)
+{
+	m_hInstance = EngineDesc.hInstance;
+
+	// 1. 창 클래스를 등록한다. ( 이 종류의 창에 온 메시지는 WndProc 이 받는다 )
+	WNDCLASSEX		WndClass{};
+
+	WndClass.cbSize			= sizeof(WNDCLASSEX);				// 구조체의 크기
+	WndClass.style			= CS_HREDRAW | CS_VREDRAW;			// 다시 그리는 조건
+	WndClass.lpfnWndProc	= WndProc;							// 창 프로시저의 주소
+	WndClass.hInstance		= m_hInstance;						// 창 클래스의 주인인 모듈
+	WndClass.hIcon			= EngineDesc.hIcon;					// 아이콘. nullptr 이면 Windows 의 기본 아이콘
+	WndClass.hCursor		= LoadCursor(nullptr, IDC_ARROW);	// 커서 모양
+	WndClass.hbrBackground	= (HBRUSH)(COLOR_WINDOW + 1);		// 배경을 지우는 붓
+	WndClass.lpszMenuName	= nullptr;							// 기본 메뉴. nullptr 이면 메뉴 줄이 없다
+	WndClass.lpszClassName	= g_pWindowClassName;				// 창 클래스의 이름 ( CreateWindow 에 같은 이름을 준다 )
+
+	if (0 == RegisterClassEx(&WndClass))
+		return E_FAIL;
+
+	// 2. 클라이언트 영역이 원하는 크기가 되도록 창 전체의 크기를 구한다. ( 제목 표시줄과 테두리만큼 커진다 )
+	RECT			rcWindow = { 0, 0, (LONG)EngineDesc.iWinSizeX, (LONG)EngineDesc.iWinSizeY };
+
+	AdjustWindowRect(&rcWindow, WS_OVERLAPPEDWINDOW, FALSE);
+
+	// 3. 창을 만든다. ( 아직 화면에 보이지 않는다 )
+	// CreateWindow 가 돌아오기 전에 이미 메시지가 온다. 그래서 부르기 전에 적어 둔다.
+	g_pWindow = this;
+
+	m_hWnd = CreateWindow(g_pWindowClassName, EngineDesc.pTitle, WS_OVERLAPPEDWINDOW,
+		CW_USEDEFAULT, 0,
+		rcWindow.right - rcWindow.left, rcWindow.bottom - rcWindow.top,
+		nullptr, nullptr, m_hInstance, nullptr);
+
+	if (nullptr == m_hWnd)
+		return E_FAIL;
+
+	// 4. 화면에 보인다.
+	ShowWindow(m_hWnd, SW_SHOWDEFAULT);
+	UpdateWindow(m_hWnd);
+
+	return S_OK;
+}
+
+_bool CWindow::Pump_Messages()
+{
+	MSG Msg{};
+
+	// 큐가 빌 때까지 꺼낸다. (if 로 하나씩만 꺼내면 메시지가 밀린다. )
+	while (PeekMessage(&Msg, nullptr, 0, 0, PM_REMOVE))
+	{
+		// WM_QUIT은 창 프로시저로 가지 않는다. 꺼낸 자리에서 직접 본다.
+		if (WM_QUIT == Msg.message)
+		{
+			m_iExitCode = (_int)Msg.wParam;
+			return false;
+		}
+
+		TranslateMessage(&Msg);
+		DispatchMessage(&Msg);
+	}
+
+	return true;
+}
+
+LRESULT CALLBACK CWindow::WndProc(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM lParam)
+{
+	// 창 객체를 찾아 그 객체의 함수로 넘긴다.
+	if (nullptr != g_pWindow)
+		return g_pWindow->Handle_Message(hWnd, iMessage, wParam, lParam);
+
+	return DefWindowProc(hWnd, iMessage, wParam, lParam);
+}
+
+LRESULT CWindow::Handle_Message(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM lParam)
+{
+	switch (iMessage)
+	{
+	case WM_DESTROY:
+		// 창이 없어졌다. 핸들을 비우고, 큐에 WM_QUIT을 넣어 루프가 끝나게 한다.
+		m_hWnd = nullptr;
+		PostQuitMessage(0);
+		return 0;
+	}
+
+	// 직접 처리하지 않는 메시지는 기본 처리에 맡긴다. ( WM_CLOSE 의 기본 처리가 DestroyWindow 다. )
+	return DefWindowProc(hWnd, iMessage, wParam, lParam);
+}
+
+CWindow* CWindow::Create(const ENGINE_DESC& EngineDesc)
+{
+	CWindow* pInstance = new CWindow();
+
+	if (FAILED(pInstance->Initialize(EngineDesc)))
+	{
+		MSG_BOX("Failed to Created : CWindow");
+		Safe_Release(pInstance);
+	}
+
+	return pInstance;
+}
+
+void CWindow::Free()
+{
+	__super::Free();
+
+	// 1. 창이 아직 살아 있으면 없앤다. ( 사용자가 닫았다면 WM_DESTROY 에서 이미 비웠다 )
+	if (nullptr != m_hWnd)
+		DestroyWindow(m_hWnd);
+
+	// 2. 등록한 창 클래스를 지운다.
+	UnregisterClass(g_pWindowClassName, m_hInstance);
+
+	g_pWindow = nullptr;
+}

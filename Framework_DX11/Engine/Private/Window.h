@@ -1,0 +1,35 @@
+﻿#pragma once
+
+#include "Base.h"
+
+NS_BEGIN(Engine)
+
+// 창 하나를 만들고, 그 창에 온 메시지를 처리한다.
+// Engine 안에서만 쓴다. ( 밖에서 부르는 곳이 없어 ENGINE_DLL 을 붙이지 않았고, 헤더도 Private 에 둔다 )
+class CWindow final : public CBase
+{
+private:
+	CWindow()					= default;
+	virtual ~CWindow()			= default;
+
+public:
+	HRESULT						Initialize(const ENGINE_DESC& EngineDesc);
+	_bool						Pump_Messages();		// 쌓인 메시지를 모두 처리한다. 끝내야 하면 false
+	_int						Get_ExitCode() const { return m_iExitCode; }
+
+private:
+	// Windows 가 부르는 함수. this 가 없어 static 이다. 창 객체를 찾아 Handle_Message 로 넘긴다.
+	static LRESULT CALLBACK		WndProc(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM lParam);
+	LRESULT						Handle_Message(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM lParam);
+
+private:
+	HINSTANCE					m_hInstance	= { nullptr };
+	HWND						m_hWnd		= { nullptr };
+	_int						m_iExitCode	= {};		// WM_QUIT 에 실려 온 종료 코드
+
+public:
+	static CWindow*				Create(const ENGINE_DESC& EngineDesc);
+	virtual void				Free() override;
+};
+
+NS_END

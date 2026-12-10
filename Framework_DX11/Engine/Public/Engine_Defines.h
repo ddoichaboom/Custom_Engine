@@ -3,8 +3,9 @@
 // 1. DLL로 내보내는 클래스가 STL 멤버를 가질 때 나오는 경고를 끈다.
 #pragma warning(disable : 4251)
 
-// 2. DirectX
-#include <d3d11.h>
+// 2. Windows 와 수학
+// d3d11.h 는 여기에 넣지 않는다. 이 헤더는 EngineSDK 로 복사되어 Engine 밖에서도 포함하기 때문이다.
+#include <Windows.h>
 #include <DirectXMath.h>
 
 // 3. 표준 라이브러리
