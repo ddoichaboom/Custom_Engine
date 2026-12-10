@@ -4,6 +4,7 @@
 *.suo
 *.VC.db
 *.VC.opendb
+*.aps
 
 # 빌드 산출물
 [Dd]ebug/
