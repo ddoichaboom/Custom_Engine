@@ -12,15 +12,16 @@ private:
 	virtual ~CEngine()	= default;
 
 public:
-	HRESULT				Initialize(const ENGINE_DESC& EngineDesc);
-	_int				Run();					// 창이 닫힐 때까지 돈다
+	HRESULT					Initialize(const ENGINE_DESC& EngineDesc);
+	_int					Run();					// 창이 닫힐 때까지 돈다
 
 private:
-	class CWindow*		m_pWindow	= { nullptr };
+	class CWindow*			m_pWindow				= { nullptr };
+	class CGraphic_Device*	m_pGraphic_Device		= { nullptr };
 
 public:
-	static CEngine*		Create(const ENGINE_DESC& EngineDesc);
-	virtual void		Free() override;
+	static CEngine*			Create(const ENGINE_DESC& EngineDesc);
+	virtual void			Free() override;
 };
 
 NS_END
