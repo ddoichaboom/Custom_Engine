@@ -26,7 +26,7 @@ _int CEngine::Run()
 		if (false == m_pWindow->Pump_Messages())
 			break;
 
-		// 2. 갱신과 그리기는 다음 조각부터 여기에 들어온다.
+		// 2. 갱신은 뒤의 조각에서 여기에 들어온다.
 
 		// 3. 그린다. 지금은 백 버퍼를 한 색으로 지우고 화면에 내보내기만 한다.
 		m_pGraphic_Device->Clear_BackBuffer_View(_float4(0.f, 0.f, 1.f, 1.f));
