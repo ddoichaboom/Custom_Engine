@@ -16,6 +16,7 @@ public:
 	HRESULT						Initialize(const ENGINE_DESC& EngineDesc);
 	_bool						Pump_Messages();		// 쌓인 메시지를 모두 처리한다. 끝내야 하면 false
 	_int						Get_ExitCode() const { return m_iExitCode; }
+	HWND						Get_hWnd() const { return m_hWnd; }					// 장치가 이 창에 그리려면 필요하다.
 
 private:
 	// Windows 가 부르는 함수. this 가 없어 static 이다. 창 객체를 찾아 Handle_Message 로 넘긴다.

@@ -13,6 +13,9 @@
     <Filter Include="01. Window">
       <UniqueIdentifier>{22f4dbdd-4c1f-4d11-8e7d-6e54612a434b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="02. Graphic_Device">
+      <UniqueIdentifier>{4fb799a9-423c-4910-9cd7-2c6fdc8c59b9}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Public\Engine_Typedef.h">
@@ -42,6 +45,9 @@
     <ClInclude Include="..\Private\Window.h">
       <Filter>01. Window</Filter>
     </ClInclude>
+    <ClInclude Include="..\Private\Graphic_Device.h">
+      <Filter>02. Graphic_Device</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Private\Base.cpp">
@@ -52,6 +58,9 @@
     </ClCompile>
     <ClCompile Include="..\Private\Window.cpp">
       <Filter>01. Window</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Graphic_Device.cpp">
+      <Filter>02. Graphic_Device</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>
