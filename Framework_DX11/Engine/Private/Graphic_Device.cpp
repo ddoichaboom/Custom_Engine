@@ -34,6 +34,50 @@ HRESULT CGraphic_Device::Present()
 	return m_pSwapChain->Present(1, 0);
 }
 
+HRESULT CGraphic_Device::Resize_BackBuffer()
+{
+	// 1. 창의 지금 클라이언트 영역 크기를 읽는다. ( 창의 핸들은 스왑 체인에게 묻는다. )
+	//		크기를 읽는 곳은 여기 한 곳이다. 아래의 두 검사와 ResizeBuffers 가 같은 숫자를 쓴다.
+	HWND hWnd = { nullptr };
+	if (FAILED(m_pSwapChain->GetHwnd(&hWnd)))
+		return E_FAIL;
+
+	RECT rcClient{};
+
+	if (FALSE == GetClientRect(hWnd, &rcClient))
+		return E_FAIL;
+
+	// 클라이언트 영역은 왼쪽 위가 ( 0, 0 ) 이라 오른쪽 · 아래가 곧 폭 · 높이다.
+	const _uint iWidth = (_uint)rcClient.right;
+	const _uint iHeight = (_uint)rcClient.bottom;
+
+	// 2. 폭이나 높이가 0 이면 건너뛴다. ( 최소화했거나 높이를 끝까지 줄였다. )
+	if (0 == iWidth || 0 == iHeight)
+		return S_OK;
+
+	// 3. 지금 백 버퍼와 크기가 같으면 건너뛴다. ( 최소화를 되돌렸을 때처럼 )
+	DXGI_SWAP_CHAIN_DESC1 SwapChainDesc{};
+
+	if (FAILED(m_pSwapChain->GetDesc1(&SwapChainDesc)))
+		return E_FAIL;
+
+	if (iWidth == SwapChainDesc.Width && iHeight == SwapChainDesc.Height)
+		return S_OK;
+
+	// 4. 백 버퍼를 붙든 뷰를 놓는다. ( 놓지 않으면 ResizeBuffers가 실패한다. )
+	//		묶인 것을 푸는 줄은 문서가 ResizeBuffers 앞에 요구하는 조건이다. ( 이 노트북의 런타임은 스스로 풀어 주지만 문서의 약속은 아니다. )
+	m_pContext->OMSetRenderTargets(0, nullptr, nullptr);
+	m_pBackBufferRTV.Reset();
+
+	// 5. 백 버퍼를 다시 만든다.
+	// 버퍼 수 0 : 그대로.  너비 · 높이 : 위에서 읽은 크기.        포맷 UNKNOWN : 그대로.       플래그 0 : 만들 때 준 플래그와 같아야 한다.
+	if (FAILED(m_pSwapChain->ResizeBuffers(0, iWidth, iHeight, DXGI_FORMAT_UNKNOWN, 0)))
+		return E_FAIL;
+
+	// 6. 새 백 버퍼로 뷰를 다시 만든다.
+	return Ready_BackBufferRenderTargetView();
+}
+
 HRESULT CGraphic_Device::Ready_Device()
 {
 	_uint iFlags = {};

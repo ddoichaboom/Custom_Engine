@@ -24,6 +24,7 @@ public:
 	HRESULT							Initialize(HWND hWnd);
 	void							Clear_BackBuffer_View(const _float4& vClearColor);			// 백 버퍼를 다시 묶고 한 색으로 지운다.
 	HRESULT							Present(); // 백 버퍼를 화면에 내보낸다.
+	HRESULT							Resize_BackBuffer();										// 창의 지금 크기를 읽어, 백 버퍼와 다르면 다시 만든다. ( 0 이거나 같으면 건너뛴다. ) 
 
 private:
 	HRESULT							Ready_Device();

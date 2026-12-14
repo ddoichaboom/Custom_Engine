@@ -48,6 +48,9 @@ HRESULT CWindow::Initialize(const ENGINE_DESC& EngineDesc)
 	ShowWindow(m_hWnd, SW_SHOWDEFAULT);
 	UpdateWindow(m_hWnd);
 
+	// 5. 창을 만들고 보이는 동안 WM_SIZE 가 이미 왔다. 처음 크기는 스왑 체인을 만들 때 창에서 읽으므로 표시를 지워 둔다.
+	m_bSizeChanged = false;
+
 	return S_OK;
 }
 
@@ -72,6 +75,16 @@ _bool CWindow::Pump_Messages()
 	return true;
 }
 
+_bool CWindow::Consume_SizeChanged()
+{
+	// 표시를 돌려주고 지운다. ( 한 번 바뀐 것을 한 번만 처리하게 )
+	const _bool bSizeChanged = m_bSizeChanged;
+
+	m_bSizeChanged = false;
+
+	return bSizeChanged;
+}
+
 LRESULT CALLBACK CWindow::WndProc(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM lParam)
 {
 	// 창 객체를 찾아 그 객체의 함수로 넘긴다.
@@ -85,6 +98,11 @@ LRESULT CWindow::Handle_Message(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM 
 {
 	switch (iMessage)
 	{
+	case WM_SIZE:
+		// 클라이언트 영역의 크기가 바뀐 뒤에 온다. 여기서는 적어 두기만 하고, 백 버퍼는 루프 ( CEngine::Run )가 맞춘다.
+		m_bSizeChanged = true;
+		return 0;
+
 	case WM_DESTROY:
 		// 창이 없어졌다. 핸들을 비우고, 큐에 WM_QUIT을 넣어 루프가 끝나게 한다.
 		m_hWnd = nullptr;

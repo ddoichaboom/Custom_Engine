@@ -26,14 +26,24 @@ _int CEngine::Run()
 		if (false == m_pWindow->Pump_Messages())
 			break;
 
-		// 2. 갱신은 뒤의 조각에서 여기에 들어온다.
+		// 2. 창의 크기가 바뀌었으면 백 버퍼를 그 크기에 맞춘다. ( 프레임의 맨 앞이라 아무것도 그리는 중이 아니다. )
+		if (true == m_pWindow->Consume_SizeChanged())
+		{
+			if (FAILED(m_pGraphic_Device->Resize_BackBuffer()))
+			{
+				MSG_BOX("Failed to Resize : Back Buffer");
+				break;
+			}
+		}
 
-		// 3. 그린다. 지금은 백 버퍼를 한 색으로 지우고 화면에 내보내기만 한다.
+		// 3. 갱신은 뒤의 조각에서 여기에 들어온다.
+
+		// 4. 그린다. 지금은 백 버퍼를 한 색으로 지우고 화면에 내보내기만 한다.
 		m_pGraphic_Device->Clear_BackBuffer_View(_float4(0.f, 0.f, 1.f, 1.f));
 		m_pGraphic_Device->Present();
 	}
 
-	// 4. PostQuitMessage 에 넣은 값이 프로그램의 종료 코드가 된다.
+	// 5. PostQuitMessage 에 넣은 값이 프로그램의 종료 코드가 된다.
 	return m_pWindow->Get_ExitCode();
 }
 
