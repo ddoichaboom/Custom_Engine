@@ -4,6 +4,12 @@
     <Filter Include="98. Default">
       <UniqueIdentifier>{4f05c8bd-798d-4d25-94e2-a1b2caefd2f0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="00. ImGui">
+      <UniqueIdentifier>{e4ad5e1f-3478-4887-a917-8e1fdcd4f066}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="01. Editor_Engine">
+      <UniqueIdentifier>{b9bd165d-e529-4a49-a487-1cd631ab8b81}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="targetver.h">
@@ -18,6 +24,9 @@
     <ClInclude Include="Resource.h">
       <Filter>98. Default</Filter>
     </ClInclude>
+    <ClInclude Include="..\Private\Editor_Engine.h">
+      <Filter>01. Editor_Engine</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Image Include="small.ico">
@@ -30,6 +39,30 @@
   <ItemGroup>
     <ClCompile Include="Editor.cpp">
       <Filter>98. Default</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Common\ImGui\imgui.cpp">
+      <Filter>00. ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Common\ImGui\imgui_demo.cpp">
+      <Filter>00. ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Common\ImGui\imgui_draw.cpp">
+      <Filter>00. ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Common\ImGui\imgui_tables.cpp">
+      <Filter>00. ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Common\ImGui\imgui_widgets.cpp">
+      <Filter>00. ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Common\ImGui\backends\imgui_impl_dx11.cpp">
+      <Filter>00. ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\Common\ImGui\backends\imgui_impl_win32.cpp">
+      <Filter>00. ImGui</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Editor_Engine.cpp">
+      <Filter>01. Editor_Engine</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

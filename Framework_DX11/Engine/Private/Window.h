@@ -4,6 +4,8 @@
 
 NS_BEGIN(Engine)
 
+class CEngine;
+
 // 창 하나를 만들고, 그 창에 온 메시지를 처리한다.
 // Engine 안에서만 쓴다. ( 밖에서 부르는 곳이 없어 ENGINE_DLL 을 붙이지 않았고, 헤더도 Private 에 둔다 )
 class CWindow final : public CBase
@@ -13,7 +15,7 @@ private:
 	virtual ~CWindow()			= default;
 
 public:
-	HRESULT						Initialize(const ENGINE_DESC& EngineDesc);
+	HRESULT						Initialize(const ENGINE_DESC& EngineDesc, CEngine* pEngine);
 	_bool						Pump_Messages();									// 쌓인 메시지를 모두 처리한다. 끝내야 하면 false
 	_int						Get_ExitCode() const { return m_iExitCode; }
 	HWND						Get_hWnd() const { return m_hWnd; }					// 장치가 이 창에 그리려면 필요하다.
@@ -29,9 +31,10 @@ private:
 	HWND						m_hWnd		= { nullptr };
 	_int						m_iExitCode	= {};									// WM_QUIT 에 실려 온 종료 코드
 	_bool						m_bSizeChanged = { false };							// WM_SIZE 가 적어 두고, Consume_SizeChanged 가 지운다.
+	CEngine*					m_pEngine = { nullptr };
 
 public:
-	static CWindow*				Create(const ENGINE_DESC& EngineDesc);
+	static CWindow*				Create(const ENGINE_DESC& EngineDesc, CEngine* pEngine);
 	virtual void				Free() override;
 };
 
