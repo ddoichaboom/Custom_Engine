@@ -4,7 +4,7 @@
 #include "framework.h"
 #include "Editor.h"
 
-#include "Engine.h"
+#include "Editor_Engine.h"
 
 int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
                      _In_opt_ HINSTANCE hPrevInstance,
@@ -29,8 +29,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
 	EngineDesc.iWinSizeX	= 1280;
 	EngineDesc.iWinSizeY	= 720;
 
-	// 2. 엔진을 만든다. ( 창이 여기서 뜬다 )
-	CEngine* pEngine = CEngine::Create(EngineDesc);
+	// 2. 에디터용 엔진을 만든다. ( 창과 ImGui가 여기서 생긴다. )
+	CEngine* pEngine = CEditor_Engine::Create(EngineDesc);
 	if (nullptr == pEngine)
 		return FALSE;
 

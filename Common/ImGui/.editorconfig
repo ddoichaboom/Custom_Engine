@@ -1,0 +1,2 @@
+# ImGui 의 파일은 받은 그대로 둔다. ( 바깥의 .editorconfig 규칙이 이 폴더에 닿지 않게 한다. )
+root = true

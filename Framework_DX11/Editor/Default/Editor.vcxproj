@@ -89,7 +89,7 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp17</LanguageStandard>
-      <AdditionalIncludeDirectories>..\Public\;..\..\EngineSDK\Inc\;..\..\GameSDK\Inc\</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\Public\;..\..\EngineSDK\Inc\;..\..\GameSDK\Inc\;..\Private\;..\..\..\Common\ImGui\;..\..\..\Common\ImGui\backends\</AdditionalIncludeDirectories>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
@@ -108,7 +108,7 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp17</LanguageStandard>
-      <AdditionalIncludeDirectories>..\Public\;..\..\EngineSDK\Inc\;..\..\GameSDK\Inc\</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\Public\;..\..\EngineSDK\Inc\;..\..\GameSDK\Inc\;..\Private\;..\..\..\Common\ImGui\;..\..\..\Common\ImGui\backends\</AdditionalIncludeDirectories>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
@@ -125,7 +125,7 @@
       <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp17</LanguageStandard>
-      <AdditionalIncludeDirectories>..\Public\;..\..\EngineSDK\Inc\;..\..\GameSDK\Inc\</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\Public\;..\..\EngineSDK\Inc\;..\..\GameSDK\Inc\;..\Private\;..\..\..\Common\ImGui\;..\..\..\Common\ImGui\backends\</AdditionalIncludeDirectories>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
@@ -144,7 +144,7 @@
       <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp17</LanguageStandard>
-      <AdditionalIncludeDirectories>..\Public\;..\..\EngineSDK\Inc\;..\..\GameSDK\Inc\</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\Public\;..\..\EngineSDK\Inc\;..\..\GameSDK\Inc\;..\Private\;..\..\..\Common\ImGui\;..\..\..\Common\ImGui\backends\</AdditionalIncludeDirectories>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
@@ -155,12 +155,21 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="..\Private\Editor_Engine.h" />
     <ClInclude Include="Editor.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="Resource.h" />
     <ClInclude Include="targetver.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\..\..\Common\ImGui\backends\imgui_impl_dx11.cpp" />
+    <ClCompile Include="..\..\..\Common\ImGui\backends\imgui_impl_win32.cpp" />
+    <ClCompile Include="..\..\..\Common\ImGui\imgui.cpp" />
+    <ClCompile Include="..\..\..\Common\ImGui\imgui_demo.cpp" />
+    <ClCompile Include="..\..\..\Common\ImGui\imgui_draw.cpp" />
+    <ClCompile Include="..\..\..\Common\ImGui\imgui_tables.cpp" />
+    <ClCompile Include="..\..\..\Common\ImGui\imgui_widgets.cpp" />
+    <ClCompile Include="..\Private\Editor_Engine.cpp" />
     <ClCompile Include="Editor.cpp" />
   </ItemGroup>
   <ItemGroup>

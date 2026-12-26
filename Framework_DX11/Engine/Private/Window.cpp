@@ -1,4 +1,5 @@
 ﻿#include "Window.h"
+#include "Engine.h"
 
 // 창 클래스의 이름. 등록할 때와 창을 만들 때 같은 이름을 써야 한다.
 static const _tchar*	g_pWindowClassName = TEXT("Custom_Engine_Window");
@@ -7,8 +8,9 @@ static const _tchar*	g_pWindowClassName = TEXT("Custom_Engine_Window");
 // ( 창이 둘 이상이 되면 창 목록을 든 주인을 가리키게 하고, 목록에서 찾는다 )
 static CWindow*			g_pWindow = { nullptr };
 
-HRESULT CWindow::Initialize(const ENGINE_DESC& EngineDesc)
+HRESULT CWindow::Initialize(const ENGINE_DESC& EngineDesc, CEngine* pEngine)
 {
+	m_pEngine	= pEngine;
 	m_hInstance = EngineDesc.hInstance;
 
 	// 1. 창 클래스를 등록한다. ( 이 종류의 창에 온 메시지는 WndProc 이 받는다 )
@@ -96,6 +98,11 @@ LRESULT CALLBACK CWindow::WndProc(HWND hWnd, UINT iMessage, WPARAM wParam, LPARA
 
 LRESULT CWindow::Handle_Message(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM lParam)
 {
+	// 1. 에디터( ImGui )가 먼저 본다. 다 처리했다고 하면 여기서 끝낸다.
+	if (true == m_pEngine->Handle_Message(hWnd, iMessage, wParam, lParam))
+		return true;
+
+	// 2. 창이 할 일을 한다.
 	switch (iMessage)
 	{
 	case WM_SIZE:
@@ -114,11 +121,11 @@ LRESULT CWindow::Handle_Message(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM 
 	return DefWindowProc(hWnd, iMessage, wParam, lParam);
 }
 
-CWindow* CWindow::Create(const ENGINE_DESC& EngineDesc)
+CWindow* CWindow::Create(const ENGINE_DESC& EngineDesc, CEngine* pEngine)
 {
 	CWindow* pInstance = new CWindow();
 
-	if (FAILED(pInstance->Initialize(EngineDesc)))
+	if (FAILED(pInstance->Initialize(EngineDesc, pEngine)))
 	{
 		MSG_BOX("Failed to Created : CWindow");
 		Safe_Release(pInstance);
