@@ -29,22 +29,30 @@ HRESULT CWindow::Initialize(const ENGINE_DESC& EngineDesc, CEngine* pEngine)
 	if (0 == RegisterClassEx(&WndClass))
 		return E_FAIL;
 
-	// 2. 클라이언트 영역이 원하는 크기가 되도록 창 전체의 크기를 구한다. ( 제목 표시줄과 테두리만큼 커진다 )
-	RECT			rcWindow = { 0, 0, (LONG)EngineDesc.iWinSizeX, (LONG)EngineDesc.iWinSizeY };
+	// 2. 창을 만든다. ( 아직 화면에 보이지 않는다. 크기는 3번에서 정한다. )
 
-	AdjustWindowRect(&rcWindow, WS_OVERLAPPEDWINDOW, FALSE);
-
-	// 3. 창을 만든다. ( 아직 화면에 보이지 않는다 )
 	// CreateWindow 가 돌아오기 전에 이미 메시지가 온다. 그래서 부르기 전에 적어 둔다.
 	g_pWindow = this;
 
 	m_hWnd = CreateWindow(g_pWindowClassName, EngineDesc.pTitle, WS_OVERLAPPEDWINDOW,
-		CW_USEDEFAULT, 0,
-		rcWindow.right - rcWindow.left, rcWindow.bottom - rcWindow.top,
+		CW_USEDEFAULT, 0, CW_USEDEFAULT, 0,
 		nullptr, nullptr, m_hInstance, nullptr);
 
 	if (nullptr == m_hWnd)
 		return E_FAIL;
+
+	// 3. 클라이언트 영역이 원하는 크기가 되도록 창 전체의 크기를 구한다. ( 제목 표시줄과 테두리만큼 커진다 )
+	//	 배율은 창이 놓인 모니터의 것이라, 창을 만든 뒤에야 물을 수 있다. ( 96이 100%, 144가 150% )
+	const	_uint		iDpi = GetDpiForWindow(m_hWnd);
+	RECT				rcWindow = { 0, 0,
+							MulDiv(EngineDesc.iWinSizeX, iDpi, USER_DEFAULT_SCREEN_DPI),
+							MulDiv(EngineDesc.iWinSizeY, iDpi, USER_DEFAULT_SCREEN_DPI) };
+
+	AdjustWindowRectExForDpi(&rcWindow, WS_OVERLAPPEDWINDOW, FALSE, 0, iDpi);
+
+	SetWindowPos(m_hWnd, nullptr, 0, 0,
+			rcWindow.right - rcWindow.left, rcWindow.bottom - rcWindow.top,
+			SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
 
 	// 4. 화면에 보인다.
 	ShowWindow(m_hWnd, SW_SHOWDEFAULT);
@@ -109,6 +117,16 @@ LRESULT CWindow::Handle_Message(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM 
 		// 클라이언트 영역의 크기가 바뀐 뒤에 온다. 여기서는 적어 두기만 하고, 백 버퍼는 루프 ( CEngine::Run )가 맞춘다.
 		m_bSizeChanged = true;
 		return 0;
+
+	case WM_DPICHANGED:
+	{
+		// 배율이 다른 모니터로 옮겨 갔다. Windows 가 권하는 자리와 크기를 그대로 받는다.
+		const RECT* pRect = reinterpret_cast<const RECT*>(lParam);
+
+		SetWindowPos(hWnd, nullptr, pRect->left, pRect->top,
+			pRect->right - pRect->left, pRect->bottom - pRect->top, SWP_NOZORDER | SWP_NOACTIVATE);
+		return 0;
+	}
 
 	case WM_DESTROY:
 		// 창이 없어졌다. 핸들을 비우고, 큐에 WM_QUIT을 넣어 루프가 끝나게 한다.

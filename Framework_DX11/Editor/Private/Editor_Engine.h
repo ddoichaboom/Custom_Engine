@@ -18,6 +18,10 @@ protected:
 
 private:
 	HRESULT						Ready_ImGui();
+	void						Update_Scale();			// 모니터의 배율이 바뀌었으면 글자와 여백을 맞춘다.
+
+private:
+	_float						m_fScale = {};			// 지금 ImGui에 넣어 둔 배율, 0 이면 아직 넣지 않았다.
 
 public:
 	static CEditor_Engine*		Create(const ENGINE_DESC& EngineDesc);

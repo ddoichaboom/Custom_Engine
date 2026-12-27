@@ -26,7 +26,9 @@ _bool CEditor_Engine::Handle_Message(HWND hWnd, UINT iMessage, WPARAM wParam, LP
 
 void CEditor_Engine::Render()
 {
-	// 1. ImGui 의 한 프레임을 연다.
+	// 1. 배율을 맞추고 ImGui의 한 프레임을 연다.
+	Update_Scale();
+
 	ImGui_ImplDX11_NewFrame();
 	ImGui_ImplWin32_NewFrame();
 	ImGui::NewFrame();
@@ -56,6 +58,24 @@ HRESULT CEditor_Engine::Ready_ImGui()
 		return E_FAIL;
 
 	return S_OK;
+}
+
+void CEditor_Engine::Update_Scale()
+{
+	const _float fScale = (_float)GetDpiForWindow(Get_hWnd()) / USER_DEFAULT_SCREEN_DPI;
+
+	if (m_fScale == fScale)
+		return;
+
+	m_fScale = fScale;
+
+	// 처음 값에서 다시 곱한다. ( ScaleAllSizes 는 지금 값에 곱하므로, 두 번 부르면 배율이 겹친다. )
+	ImGuiStyle Style;
+
+	Style.ScaleAllSizes(fScale);			// 여백과 두께
+	Style.FontScaleDpi = fScale;			// 글자
+
+	ImGui::GetStyle() = Style;
 }
 
 CEditor_Engine* CEditor_Engine::Create(const ENGINE_DESC& EngineDesc)
