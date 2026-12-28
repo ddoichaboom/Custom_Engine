@@ -16,15 +16,15 @@ HRESULT CWindow::Initialize(const ENGINE_DESC& EngineDesc, IWindow_Handler* pHan
 	// 1. 창 클래스를 등록한다. ( 이 종류의 창에 온 메시지는 WndProc 이 받는다 )
 	WNDCLASSEX		WndClass{};
 
-	WndClass.cbSize			= sizeof(WNDCLASSEX);				// 구조체의 크기
-	WndClass.style			= CS_HREDRAW | CS_VREDRAW;			// 다시 그리는 조건
-	WndClass.lpfnWndProc	= WndProc;							// 창 프로시저의 주소
-	WndClass.hInstance		= m_hInstance;						// 창 클래스의 주인인 모듈
-	WndClass.hIcon			= EngineDesc.hIcon;					// 아이콘. nullptr 이면 Windows 의 기본 아이콘
-	WndClass.hCursor		= LoadCursor(nullptr, IDC_ARROW);	// 커서 모양
-	WndClass.hbrBackground	= (HBRUSH)(COLOR_WINDOW + 1);		// 배경을 지우는 붓
-	WndClass.lpszMenuName	= nullptr;							// 기본 메뉴. nullptr 이면 메뉴 줄이 없다
-	WndClass.lpszClassName	= g_pWindowClassName;				// 창 클래스의 이름 ( CreateWindow 에 같은 이름을 준다 )
+	WndClass.cbSize			= sizeof(WNDCLASSEX);					// 구조체의 크기
+	WndClass.style			= CS_HREDRAW | CS_VREDRAW;				// 다시 그리는 조건. 너비나 높이가 바뀌면 ( 줄어들 때도 ) WM_PAINT 가 온다.
+	WndClass.lpfnWndProc	= WndProc;								// 창 프로시저의 주소
+	WndClass.hInstance		= m_hInstance;							// 창 클래스의 주인인 모듈
+	WndClass.hIcon			= EngineDesc.hIcon;						// 아이콘. nullptr 이면 Windows 의 기본 아이콘
+	WndClass.hCursor		= LoadCursor(nullptr, IDC_ARROW);		// 커서 모양
+	WndClass.hbrBackground	= (HBRUSH)GetStockObject(BLACK_BRUSH);	// 배경을 지우는 붓. 드래그할 때 그림이 닿기 전의 자리를 칠한다. ( 비우면 앱이 직접 지워야 한다. )
+	WndClass.lpszMenuName	= nullptr;								// 기본 메뉴. nullptr 이면 메뉴 줄이 없다
+	WndClass.lpszClassName	= g_pWindowClassName;					// 창 클래스의 이름 ( CreateWindow 에 같은 이름을 준다 )
 
 	if (0 == RegisterClassEx(&WndClass))
 		return E_FAIL;

@@ -121,6 +121,7 @@ HRESULT CGraphic_Device::Ready_SwapChain(HWND hWnd)
 	SwapChainDesc.Format				= DXGI_FORMAT_R8G8B8A8_UNORM;			// 한 점에 R · G · B · A 를 8비트씩
 	SwapChainDesc.SampleDesc.Count		= 1;									// 플립 방식은 백 버퍼에 멀티 샘플링을 쓸 수 없다.
 	SwapChainDesc.BufferUsage			= DXGI_USAGE_RENDER_TARGET_OUTPUT;		// 그림을 그려 넣는 용도
+	SwapChainDesc.Scaling				= DXGI_SCALING_NONE;					// 창과 백 버퍼의 크기가 잠깐 다를 때 그림을 늘리지 않는다.
 	SwapChainDesc.BufferCount			= 2;									// 플립 방식은 2 이상이어야 한다.
 	SwapChainDesc.SwapEffect			= DXGI_SWAP_EFFECT_FLIP_DISCARD;		// 플립 방식. 내보낸 버퍼의 내용은 남기지 않는다.
 
