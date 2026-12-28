@@ -70,4 +70,9 @@
       <Filter>98. Default</Filter>
     </ResourceCompile>
   </ItemGroup>
+  <ItemGroup>
+    <Manifest Include="Editor.manifest">
+      <Filter>98. Default</Filter>
+    </Manifest>
+  </ItemGroup>
 </Project>

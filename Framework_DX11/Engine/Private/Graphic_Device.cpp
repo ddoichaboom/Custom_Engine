@@ -71,8 +71,9 @@ HRESULT CGraphic_Device::Resize_BackBuffer()
 
 	// 5. 백 버퍼를 다시 만든다.
 	// 버퍼 수 0 : 그대로.  너비 · 높이 : 위에서 읽은 크기.        포맷 UNKNOWN : 그대로.       플래그 0 : 만들 때 준 플래그와 같아야 한다.
-	if (FAILED(m_pSwapChain->ResizeBuffers(0, iWidth, iHeight, DXGI_FORMAT_UNKNOWN, 0)))
-		return E_FAIL;
+	const HRESULT hr = m_pSwapChain->ResizeBuffers(0, iWidth, iHeight, DXGI_FORMAT_UNKNOWN, 0);
+	if (FAILED(hr))
+		return hr;
 
 	// 6. 새 백 버퍼로 뷰를 다시 만든다.
 	return Ready_BackBufferRenderTargetView();
@@ -120,6 +121,7 @@ HRESULT CGraphic_Device::Ready_SwapChain(HWND hWnd)
 	SwapChainDesc.Format				= DXGI_FORMAT_R8G8B8A8_UNORM;			// 한 점에 R · G · B · A 를 8비트씩
 	SwapChainDesc.SampleDesc.Count		= 1;									// 플립 방식은 백 버퍼에 멀티 샘플링을 쓸 수 없다.
 	SwapChainDesc.BufferUsage			= DXGI_USAGE_RENDER_TARGET_OUTPUT;		// 그림을 그려 넣는 용도
+	SwapChainDesc.Scaling				= DXGI_SCALING_NONE;					// 창과 백 버퍼의 크기가 잠깐 다를 때 그림을 늘리지 않는다.
 	SwapChainDesc.BufferCount			= 2;									// 플립 방식은 2 이상이어야 한다.
 	SwapChainDesc.SwapEffect			= DXGI_SWAP_EFFECT_FLIP_DISCARD;		// 플립 방식. 내보낸 버퍼의 내용은 남기지 않는다.
 
