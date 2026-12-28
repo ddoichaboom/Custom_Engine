@@ -1,5 +1,5 @@
 ﻿#include "Window.h"
-#include "Engine.h"
+#include "Window_Handler.h"
 
 // 창 클래스의 이름. 등록할 때와 창을 만들 때 같은 이름을 써야 한다.
 static const _tchar*	g_pWindowClassName = TEXT("Custom_Engine_Window");
@@ -8,9 +8,9 @@ static const _tchar*	g_pWindowClassName = TEXT("Custom_Engine_Window");
 // ( 창이 둘 이상이 되면 창 목록을 든 주인을 가리키게 하고, 목록에서 찾는다 )
 static CWindow*			g_pWindow = { nullptr };
 
-HRESULT CWindow::Initialize(const ENGINE_DESC& EngineDesc, CEngine* pEngine)
+HRESULT CWindow::Initialize(const ENGINE_DESC& EngineDesc, IWindow_Handler* pHandler)
 {
-	m_pEngine	= pEngine;
+	m_pHandler	= pHandler;
 	m_hInstance = EngineDesc.hInstance;
 
 	// 1. 창 클래스를 등록한다. ( 이 종류의 창에 온 메시지는 WndProc 이 받는다 )
@@ -107,16 +107,21 @@ LRESULT CALLBACK CWindow::WndProc(HWND hWnd, UINT iMessage, WPARAM wParam, LPARA
 LRESULT CWindow::Handle_Message(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM lParam)
 {
 	// 1. 에디터( ImGui )가 먼저 본다. 다 처리했다고 하면 여기서 끝낸다.
-	if (true == m_pEngine->Handle_Message(hWnd, iMessage, wParam, lParam))
+	if (true == m_pHandler->Handle_Message(hWnd, iMessage, wParam, lParam))
 		return true;
 
 	// 2. 창이 할 일을 한다.
 	switch (iMessage)
 	{
 	case WM_SIZE:
-		// 클라이언트 영역의 크기가 바뀐 뒤에 온다. 여기서는 적어 두기만 하고, 백 버퍼는 루프 ( CEngine::Run )가 맞춘다.
+		// 클라이언트 영역의 크기가 바뀐 뒤에 온다. 여기서는 적어 두기만 하고, 백 버퍼는 그리기 직전에 ( CEngine::Draw_Frame ) 맞춘다.
 		m_bSizeChanged = true;
 		return 0;
+
+	case WM_PAINT:
+		// 창을 드래그하는 동안에는 Windows 가 자기 루프를 돌아 Run이 멈춰 있다. 그동안에도 이 메시지는 오므로 여기서 한 장 그린다.
+		m_pHandler->Draw_Frame();
+		break;			// "다 그렸다"고 적는 일은 기본 처리에 맡긴다. ( 적지 않으면 WM_PAINT 가 끝없이 온다. )
 
 	case WM_DPICHANGED:
 	{
@@ -139,11 +144,11 @@ LRESULT CWindow::Handle_Message(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM 
 	return DefWindowProc(hWnd, iMessage, wParam, lParam);
 }
 
-CWindow* CWindow::Create(const ENGINE_DESC& EngineDesc, CEngine* pEngine)
+CWindow* CWindow::Create(const ENGINE_DESC& EngineDesc, IWindow_Handler* pHandler)
 {
 	CWindow* pInstance = new CWindow();
 
-	if (FAILED(pInstance->Initialize(EngineDesc, pEngine)))
+	if (FAILED(pInstance->Initialize(EngineDesc, pHandler)))
 	{
 		MSG_BOX("Failed to Created : CWindow");
 		Safe_Release(pInstance);

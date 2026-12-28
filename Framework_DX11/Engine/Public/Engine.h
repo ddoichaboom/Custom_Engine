@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Base.h"
+#include "Window_Handler.h"
 
 // 이름만 알린다. (d3d11.h 는 공개 헤더에 넣지 않는다.
 struct ID3D11Device;
@@ -9,10 +10,9 @@ struct ID3D11DeviceContext;
 NS_BEGIN(Engine)
 
 // 엔진의 창구. 실행 파일은 이것을 만들고, 돌리고, 지운다.
-class ENGINE_DLL CEngine  : public CBase
+// 창의 부탁은 IWindow_Handler 로 받는다. ( protected 상속이라 밖에서는 CEngine 을 IWindow_Handler 로 바꿔부를 수 없다. )
+class ENGINE_DLL CEngine  : public CBase, protected IWindow_Handler
 {
-	friend class CWindow;		// 창만 Handle_Message 를 부를 수 있게 한다. ( public으로 열지 않으려고 )
-
 protected:
 	CEngine()				= default;
 	virtual ~CEngine()		= default;
@@ -23,7 +23,7 @@ public:
 
 protected:
 	// 창이 메시지를 받으면 가장 먼저 부른다. 다 처리했으면 true. ( 자식이 채우는 자리. 엔진은 하는 일이 없다. )
-	virtual _bool			Handle_Message(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM lParam) { return false; }
+	virtual _bool			Handle_Message(HWND hWnd, UINT iMessage, WPARAM wParam, LPARAM lParam) override { return false; }
 
 	// 백 버퍼를 지운 뒤, 화면에 내보내기 전에 불린다. ( 자식이 채우는 자리. 엔진은 하는 일이 없다. )
 	virtual void			Render() {}
@@ -34,8 +34,14 @@ protected:
 	ID3D11DeviceContext*	Get_Context() const;
 
 private:
+	// 화면 한 장을 그려 내보낸다. Run 이 한 바퀴에 한 번, 그리고 창이 WM_PAINT 를 받을 때 부른다. ( final : 자식은 Render 만 채운다. )
+	virtual void			Draw_Frame() override final;
+
+private:
 	class CWindow*			m_pWindow				= { nullptr };
 	class CGraphic_Device*	m_pGraphic_Device		= { nullptr };
+	_bool					m_bCanDraw				= { false };		// 지금 그려도 되는가. Run이 켜고, 그리는 동안 꺼지고, 끝까지 그려야 다시 켜진다.
+	HRESULT					m_hrDraw				= { S_OK };			// 그리다 실패했을 때의 번호
 
 public:
 	static CEngine*			Create(const ENGINE_DESC& EngineDesc);

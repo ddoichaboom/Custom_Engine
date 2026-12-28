@@ -71,8 +71,9 @@ HRESULT CGraphic_Device::Resize_BackBuffer()
 
 	// 5. 백 버퍼를 다시 만든다.
 	// 버퍼 수 0 : 그대로.  너비 · 높이 : 위에서 읽은 크기.        포맷 UNKNOWN : 그대로.       플래그 0 : 만들 때 준 플래그와 같아야 한다.
-	if (FAILED(m_pSwapChain->ResizeBuffers(0, iWidth, iHeight, DXGI_FORMAT_UNKNOWN, 0)))
-		return E_FAIL;
+	const HRESULT hr = m_pSwapChain->ResizeBuffers(0, iWidth, iHeight, DXGI_FORMAT_UNKNOWN, 0);
+	if (FAILED(hr))
+		return hr;
 
 	// 6. 새 백 버퍼로 뷰를 다시 만든다.
 	return Ready_BackBufferRenderTargetView();
