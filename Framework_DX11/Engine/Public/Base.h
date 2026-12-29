@@ -14,7 +14,7 @@ public:
 	_uint			AddRef();			// 참조를 하나 늘린다.
 	_uint			Release();			// 참조를 하나 줄인다. 더 줄일 것이 없으면 지운다.
 
-public:
+protected:
 	virtual void	Free();				// 지워지기 직전에 가진 것을 정리한다.
 
 private:

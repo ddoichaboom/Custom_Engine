@@ -35,6 +35,8 @@ private:
 
 public:
 	static CWindow*				Create(const ENGINE_DESC& EngineDesc, IWindow_Handler* pHandler);
+
+protected:
 	virtual void				Free() override;
 };
 

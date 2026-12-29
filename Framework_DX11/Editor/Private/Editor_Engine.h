@@ -29,6 +29,8 @@ private:
 
 public:
 	static CEditor_Engine*		Create(const ENGINE_DESC& EngineDesc);
+
+protected:
 	virtual void				Free() override;
 };
 

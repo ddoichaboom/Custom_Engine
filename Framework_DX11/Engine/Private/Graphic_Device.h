@@ -43,6 +43,8 @@ private:
 
 public:
 	static CGraphic_Device*			Create(HWND hWnd);
+
+protected:
 	virtual void					Free() override;
 };
 
