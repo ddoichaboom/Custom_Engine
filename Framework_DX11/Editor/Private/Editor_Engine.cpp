@@ -114,6 +114,22 @@ void CEditor_Engine::Draw_StatsPanel()
 		if (ImGui::SliderFloat3("BackGround", &vColor.x, 0.f, 1.f))
 			Set_ClearColor(vColor);
 
+		// 수직 동기화를 켜고 끈다. 
+		_bool bVSync = Get_VSync();
+
+		if (ImGui::Checkbox("VSync", &bVSync))
+			Set_VSync(bVSync);
+
+		// 최대 프레임을 고른다. 0 이면 제한이 없다.
+		_int iMaxFPS = Get_MaxFPS();
+
+		ImGui::RadioButton("No Limit", &iMaxFPS, 0);	ImGui::SameLine();
+		ImGui::RadioButton("30", &iMaxFPS, 30);			ImGui::SameLine();
+		ImGui::RadioButton("60", &iMaxFPS, 60);			ImGui::SameLine();
+		ImGui::RadioButton("120", &iMaxFPS, 120);		ImGui::SameLine();
+		ImGui::RadioButton("165", &iMaxFPS, 165);		
+
+		Set_MaxFPS(iMaxFPS);
 	}
 	ImGui::End();	
 }

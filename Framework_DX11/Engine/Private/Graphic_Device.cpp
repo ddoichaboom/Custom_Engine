@@ -28,10 +28,11 @@ void CGraphic_Device::Clear_BackBuffer_View(const _float4& vClearColor)
 	m_pContext->ClearRenderTargetView(m_pBackBufferRTV.Get(), &vClearColor.x);
 }
 
-HRESULT CGraphic_Device::Present()
+HRESULT CGraphic_Device::Present(_bool bVSync)
 {
-	// 첫 인자 1 : 모니터가 화면을 한 번 새로 그릴 때에 맞춰 내보낸다. ( 수직 동기 ) - 현재 프레임 제한이 없으므로 모니터 속도에 맞춰서 내보냄
-	return m_pSwapChain->Present(1, 0);
+	// ( 수직 동기화 )  
+	// 첫 인자 1 : 모니터가 화면을 새로 그릴 때에 맞춰 내보낸다. / 0 : 기다리지 않고 내보낸다.
+	return m_pSwapChain->Present(true == bVSync ? 1 : 0, 0);
 }
 
 HRESULT CGraphic_Device::Resize_BackBuffer()

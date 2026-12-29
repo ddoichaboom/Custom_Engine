@@ -39,6 +39,10 @@ _int CEngine::Run()
 
 		if (false == m_bCanDraw)
 			break;
+
+		// 최대 프레임을 정했으면 남은 시간만큼 쉰다. ( 쉬고 나서 메시지를 읽어야 다음 장이 방금 들어온 입력으로 그려진다. )
+		if (0 < m_iMaxFPS)
+			m_pTimer->Wait_FrameInterval(1.0 / m_iMaxFPS);
 	}
 
 	// 4. 실패해서 나왔거나, 창을 드래그하는 동안 실패한 채 창이 닫혔다. ( 실패를 알리는 상자는 여기 한 곳에서만 띄운다. )
@@ -81,7 +85,7 @@ void CEngine::Draw_Frame()
 	Render();
 
 	// 6. 화면에 내보낸다. 
-	m_hrDraw = m_pGraphic_Device->Present();
+	m_hrDraw = m_pGraphic_Device->Present(m_bVSync);
 	if (FAILED(m_hrDraw))
 		return;
 
