@@ -34,8 +34,8 @@ void CEditor_Engine::Render()
 	ImGui::NewFrame();
 
 	// 2. 무엇을 그릴지 적는다. ( 아직 화면에 그리지 않는다. )
-	ImGui::ShowDemoWindow();
-
+	Draw_StatsPanel();
+	
 	// 3. 적은 것을 지금 묶여 있는 백 버퍼에 그린다.
 	ImGui::Render();
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
@@ -76,6 +76,62 @@ void CEditor_Engine::Update_Scale()
 	Style.FontScaleDpi = fScale;			// 글자
 
 	ImGui::GetStyle() = Style;
+}
+
+void CEditor_Engine::Draw_StatsPanel()
+{
+	// 1. 0.5초 동안의 간격을 모아 평균을 한 번 낸다. ( 첫 장은 간격이 0 이라 세지 않는다. )
+	const _double dFrameDelta = Get_FrameDelta();
+
+	if (0.0 < dFrameDelta)
+	{
+		m_dSampleSeconds += dFrameDelta;
+		++m_iSampleCount;
+	}
+
+	if (0.5 <= m_dSampleSeconds)
+	{
+		m_dAverageSeconds = m_dSampleSeconds / m_iSampleCount;
+		m_dSampleSeconds = 0.0;
+		m_iSampleCount = 0;
+	}
+
+	// 2. 처음 뜰 때의 너비만 정한다. ( 글자 크기의 24배. 높이 0 은 내용에 맞춘 다는 뜻이다. )
+	ImGui::SetNextWindowSize(ImVec2(24.f * ImGui::GetFontSize(), 0.f), ImGuiCond_FirstUseEver);
+
+	// 3. 패널을 열고 안에 들어갈 것을 적는다. ( Begin 이 false 여도 End 는 꼭 부른다. )
+	if (ImGui::Begin("Frame statistics"))
+	{
+		//  평균이 처음 나오기 전 ( 첫 0.5초 )에는 재는 중이라고 적는다.
+		if (0.0 < m_dAverageSeconds)
+			ImGui::Text("%.1f FPS | %.2f ms/frame", 1.0 / m_dAverageSeconds, 1000.0 * m_dAverageSeconds);
+		else
+			ImGui::TextUnformatted("Measuring ... ");
+
+		// 바뀐 색은 다음 장을 지울 때 보인다. 
+		_float4 vColor = Get_ClearColor();
+
+		if (ImGui::SliderFloat3("BackGround", &vColor.x, 0.f, 1.f))
+			Set_ClearColor(vColor);
+
+		// 수직 동기화를 켜고 끈다. 
+		_bool bVSync = Get_VSync();
+
+		if (ImGui::Checkbox("VSync", &bVSync))
+			Set_VSync(bVSync);
+
+		// 최대 프레임을 고른다. 0 이면 제한이 없다.
+		_int iMaxFPS = Get_MaxFPS();
+
+		ImGui::RadioButton("No Limit", &iMaxFPS, 0);	ImGui::SameLine();
+		ImGui::RadioButton("30", &iMaxFPS, 30);			ImGui::SameLine();
+		ImGui::RadioButton("60", &iMaxFPS, 60);			ImGui::SameLine();
+		ImGui::RadioButton("120", &iMaxFPS, 120);		ImGui::SameLine();
+		ImGui::RadioButton("165", &iMaxFPS, 165);		
+
+		Set_MaxFPS(iMaxFPS);
+	}
+	ImGui::End();	
 }
 
 CEditor_Engine* CEditor_Engine::Create(const ENGINE_DESC& EngineDesc)

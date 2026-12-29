@@ -2,6 +2,7 @@
 
 #include "Window.h"
 #include "Graphic_Device.h"
+#include "Timer.h"
 
 HRESULT CEngine::Initialize(const ENGINE_DESC& EngineDesc)
 {
@@ -13,6 +14,11 @@ HRESULT CEngine::Initialize(const ENGINE_DESC& EngineDesc)
 	// 2. 그 창에 그릴 그래픽 장치를 만든다.
 	m_pGraphic_Device = CGraphic_Device::Create(m_pWindow->Get_hWnd());
 	if (nullptr == m_pGraphic_Device)
+		return E_FAIL;
+
+	// 3. 앞 장과의 간격을 재는 타이머를 만든다.
+	m_pTimer = CTimer::Create();
+	if (nullptr == m_pTimer)
 		return E_FAIL;
 
 	return S_OK;
@@ -33,6 +39,10 @@ _int CEngine::Run()
 
 		if (false == m_bCanDraw)
 			break;
+
+		// 최대 프레임을 정했으면 남은 시간만큼 쉰다. ( 쉬고 나서 메시지를 읽어야 다음 장이 방금 들어온 입력으로 그려진다. )
+		if (0 < m_iMaxFPS)
+			m_pTimer->Wait_FrameInterval(1.0 / m_iMaxFPS);
 	}
 
 	// 4. 실패해서 나왔거나, 창을 드래그하는 동안 실패한 채 창이 닫혔다. ( 실패를 알리는 상자는 여기 한 곳에서만 띄운다. )
@@ -57,7 +67,10 @@ void CEngine::Draw_Frame()
 	// 끝까지 가야 다시 켜진다. 도중에 나가면 꺼진 채 남아 Run이 알아챈다.
 	m_bCanDraw = false;
 
-	// 2. 창의 크기가 바뀌었으면 백 버퍼를 그 크기에 맞춘다. ( 맨 앞이라 아무것도 그리는 중이 아니다. )
+	// 2. 앞 장과의 간격을 잰다. ( 한 장에 한 번만 )
+	m_dFrameDelta = m_pTimer->Measure_FrameDelta();
+
+	// 3. 창의 크기가 바뀌었으면 백 버퍼를 그 크기에 맞춘다. ( 맨 앞이라 아무것도 그리는 중이 아니다. )
 	if (true == m_pWindow->Consume_SizeChanged())
 	{
 		m_hrDraw = m_pGraphic_Device->Resize_BackBuffer();
@@ -65,14 +78,14 @@ void CEngine::Draw_Frame()
 			return;
 	}
 
-	// 3. 백 버퍼를 한 색으로 지운다.
-	m_pGraphic_Device->Clear_BackBuffer_View(_float4(0.f, 0.f, 1.f, 1.f));
+	// 4. 백 버퍼를 한 색으로 지운다.
+	m_pGraphic_Device->Clear_BackBuffer_View(m_vClearColor);
 
-	// 4. 자식이 더 그릴 것을 그 위에 그린다. 엔진의 것은 비어 있다.
+	// 5. 자식이 더 그릴 것을 그 위에 그린다. 엔진의 것은 비어 있다.
 	Render();
 
-	// 5. 화면에 내보낸다. 
-	m_hrDraw = m_pGraphic_Device->Present();
+	// 6. 화면에 내보낸다. 
+	m_hrDraw = m_pGraphic_Device->Present(m_bVSync);
 	if (FAILED(m_hrDraw))
 		return;
 
@@ -112,6 +125,7 @@ void CEngine::Free()
 	__super::Free();
 
 	// 만든 순서의 반대로 지운다. ( 사용자가 창을 닫아 여기에 왔다면 창은 이미 없어졌다. )
+	Safe_Release(m_pTimer);
 	Safe_Release(m_pGraphic_Device);
 	Safe_Release(m_pWindow);
 }

@@ -168,6 +168,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="..\Private\Graphic_Device.h" />
+    <ClInclude Include="..\Private\Timer.h" />
     <ClInclude Include="..\Private\Window.h" />
     <ClInclude Include="..\Public\Base.h" />
     <ClInclude Include="..\Public\Engine.h" />
@@ -183,6 +184,7 @@
     <ClCompile Include="..\Private\Base.cpp" />
     <ClCompile Include="..\Private\Engine.cpp" />
     <ClCompile Include="..\Private\Graphic_Device.cpp" />
+    <ClCompile Include="..\Private\Timer.cpp" />
     <ClCompile Include="..\Private\Window.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

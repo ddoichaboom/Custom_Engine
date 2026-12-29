@@ -19,6 +19,9 @@
     <Filter Include="01. Window\Handler">
       <UniqueIdentifier>{d0e69a77-3ca0-4b7e-801b-62f2bb93db7e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="03. Timer">
+      <UniqueIdentifier>{d9373888-8671-4c03-ad52-e212a6f0adde}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Public\Engine_Typedef.h">
@@ -54,6 +57,9 @@
     <ClInclude Include="..\Public\Window_Handler.h">
       <Filter>01. Window\Handler</Filter>
     </ClInclude>
+    <ClInclude Include="..\Private\Timer.h">
+      <Filter>03. Timer</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Private\Base.cpp">
@@ -67,6 +73,9 @@
     </ClCompile>
     <ClCompile Include="..\Private\Graphic_Device.cpp">
       <Filter>02. Graphic_Device</Filter>
+    </ClCompile>
+    <ClCompile Include="..\Private\Timer.cpp">
+      <Filter>03. Timer</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>
