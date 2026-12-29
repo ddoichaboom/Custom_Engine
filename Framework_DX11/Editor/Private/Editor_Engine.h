@@ -19,6 +19,7 @@ protected:
 private:
 	HRESULT						Ready_ImGui();
 	void						Update_Scale();			// 모니터의 배율이 바뀌었으면 글자와 여백을 맞춘다.
+	void						Draw_StatsPanel();		// 통계 패널 하나를 적는다. ( Render 가 한 장에 한 번 부른다. )
 
 private:
 	_float						m_fScale = {};			// 지금 ImGui에 넣어 둔 배율, 0 이면 아직 넣지 않았다.

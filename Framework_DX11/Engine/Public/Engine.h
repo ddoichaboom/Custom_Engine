@@ -33,6 +33,10 @@ protected:
 	ID3D11Device*			Get_Device() const;
 	ID3D11DeviceContext*	Get_Context() const;
 
+	// 백 버퍼를 지우는 색. 바꾸면 다음 창부터 보인다. 
+	const _float4&			Get_ClearColor() const { return m_vClearColor; }
+	void					Set_ClearColor(const _float4& vColor) { m_vClearColor = vColor; }
+
 private:
 	// 화면 한 장을 그려 내보낸다. Run 이 한 바퀴에 한 번, 그리고 창이 WM_PAINT 를 받을 때 부른다. ( final : 자식은 Render 만 채운다. )
 	virtual void			Draw_Frame() override final;
@@ -40,6 +44,7 @@ private:
 private:
 	class CWindow*			m_pWindow				= { nullptr };
 	class CGraphic_Device*	m_pGraphic_Device		= { nullptr };
+	_float4					m_vClearColor			= { 0.f, 0.f, 1.f, 1.f };	// 백 버퍼를 지우는 색.  처음은 파란색
 	_bool					m_bCanDraw				= { false };		// 지금 그려도 되는가. Run이 켜고, 그리는 동안 꺼지고, 끝까지 그려야 다시 켜진다.
 	HRESULT					m_hrDraw				= { S_OK };			// 그리다 실패했을 때의 번호
 

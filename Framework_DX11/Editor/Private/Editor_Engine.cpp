@@ -34,8 +34,8 @@ void CEditor_Engine::Render()
 	ImGui::NewFrame();
 
 	// 2. 무엇을 그릴지 적는다. ( 아직 화면에 그리지 않는다. )
-	ImGui::ShowDemoWindow();
-
+	Draw_StatsPanel();
+	
 	// 3. 적은 것을 지금 묶여 있는 백 버퍼에 그린다.
 	ImGui::Render();
 	ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
@@ -76,6 +76,26 @@ void CEditor_Engine::Update_Scale()
 	Style.FontScaleDpi = fScale;			// 글자
 
 	ImGui::GetStyle() = Style;
+}
+
+void CEditor_Engine::Draw_StatsPanel()
+{
+	// 1. 처음 뜰 때의 너비만 정한다. ( 글자 크기의 24배. 높이 0 은 내용에 맞춘 다는 뜻이다. )
+	ImGui::SetNextWindowSize(ImVec2(24.f * ImGui::GetFontSize(), 0.f), ImGuiCond_FirstUseEver);
+
+	// 2. 패널을 열고 안에 들어갈 것을 적는다. ( Begin 이 false 여도 End 는 꼭 부른다. )
+	if (ImGui::Begin("Frame statistics"))
+	{
+		ImGui::TextUnformatted("Measuring...");
+
+		// 바뀐 색은 다음 창을 지울 때 보인다. 
+		_float4 vColor = Get_ClearColor();
+
+		if (ImGui::SliderFloat3("BackGround", &vColor.x, 0.f, 1.f))
+			Set_ClearColor(vColor);
+
+	}
+	ImGui::End();	
 }
 
 CEditor_Engine* CEditor_Engine::Create(const ENGINE_DESC& EngineDesc)
