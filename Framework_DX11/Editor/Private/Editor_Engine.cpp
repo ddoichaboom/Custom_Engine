@@ -80,15 +80,35 @@ void CEditor_Engine::Update_Scale()
 
 void CEditor_Engine::Draw_StatsPanel()
 {
-	// 1. 처음 뜰 때의 너비만 정한다. ( 글자 크기의 24배. 높이 0 은 내용에 맞춘 다는 뜻이다. )
+	// 1. 0.5초 동안의 간격을 모아 평균을 한 번 낸다. ( 첫 장은 간격이 0 이라 세지 않는다. )
+	const _double dFrameDelta = Get_FrameDelta();
+
+	if (0.0 < dFrameDelta)
+	{
+		m_dSampleSeconds += dFrameDelta;
+		++m_iSampleCount;
+	}
+
+	if (0.5 <= m_dSampleSeconds)
+	{
+		m_dAverageSeconds = m_dSampleSeconds / m_iSampleCount;
+		m_dSampleSeconds = 0.0;
+		m_iSampleCount = 0;
+	}
+
+	// 2. 처음 뜰 때의 너비만 정한다. ( 글자 크기의 24배. 높이 0 은 내용에 맞춘 다는 뜻이다. )
 	ImGui::SetNextWindowSize(ImVec2(24.f * ImGui::GetFontSize(), 0.f), ImGuiCond_FirstUseEver);
 
-	// 2. 패널을 열고 안에 들어갈 것을 적는다. ( Begin 이 false 여도 End 는 꼭 부른다. )
+	// 3. 패널을 열고 안에 들어갈 것을 적는다. ( Begin 이 false 여도 End 는 꼭 부른다. )
 	if (ImGui::Begin("Frame statistics"))
 	{
-		ImGui::TextUnformatted("Measuring...");
+		//  평균이 처음 나오기 전 ( 첫 0.5초 )에는 재는 중이라고 적는다.
+		if (0.0 < m_dAverageSeconds)
+			ImGui::Text("%.1f FPS | %.2f ms/frame", 1.0 / m_dAverageSeconds, 1000.0 * m_dAverageSeconds);
+		else
+			ImGui::TextUnformatted("Measuring ... ");
 
-		// 바뀐 색은 다음 창을 지울 때 보인다. 
+		// 바뀐 색은 다음 장을 지울 때 보인다. 
 		_float4 vColor = Get_ClearColor();
 
 		if (ImGui::SliderFloat3("BackGround", &vColor.x, 0.f, 1.f))
