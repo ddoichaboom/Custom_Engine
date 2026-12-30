@@ -3,6 +3,7 @@
 #include "Window.h"
 #include "Graphic_Device.h"
 #include "Timer.h"
+#include "Triangle.h"
 
 HRESULT CEngine::Initialize(const ENGINE_DESC& EngineDesc)
 {
@@ -19,6 +20,10 @@ HRESULT CEngine::Initialize(const ENGINE_DESC& EngineDesc)
 	// 3. 앞 장과의 간격을 재는 타이머를 만든다.
 	m_pTimer = CTimer::Create();
 	if (nullptr == m_pTimer)
+		return E_FAIL;
+
+	m_pTriangle = CTriangle::Create(m_pGraphic_Device->Get_Device());
+	if (nullptr == m_pTriangle)
 		return E_FAIL;
 
 	return S_OK;
@@ -125,6 +130,7 @@ void CEngine::Free()
 	__super::Free();
 
 	// 만든 순서의 반대로 지운다. ( 사용자가 창을 닫아 여기에 왔다면 창은 이미 없어졌다. )
+	Safe_Release(m_pTriangle);
 	Safe_Release(m_pTimer);
 	Safe_Release(m_pGraphic_Device);
 	Safe_Release(m_pWindow);

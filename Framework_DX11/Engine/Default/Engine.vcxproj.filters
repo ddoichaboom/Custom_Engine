@@ -22,6 +22,12 @@
     <Filter Include="03. Timer">
       <UniqueIdentifier>{d9373888-8671-4c03-ad52-e212a6f0adde}</UniqueIdentifier>
     </Filter>
+    <Filter Include="04. ShaderFiles">
+      <UniqueIdentifier>{5036f368-42e7-4082-add7-e5b47313d333}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="05. Triangle">
+      <UniqueIdentifier>{e209d92e-aec5-4190-9d85-40f582daa7ad}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Public\Engine_Typedef.h">
@@ -60,6 +66,9 @@
     <ClInclude Include="..\Private\Timer.h">
       <Filter>03. Timer</Filter>
     </ClInclude>
+    <ClInclude Include="..\Private\Triangle.h">
+      <Filter>05. Triangle</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\Private\Base.cpp">
@@ -77,5 +86,13 @@
     <ClCompile Include="..\Private\Timer.cpp">
       <Filter>03. Timer</Filter>
     </ClCompile>
+    <ClCompile Include="..\Private\Triangle.cpp">
+      <Filter>05. Triangle</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="..\ShaderFiles\Shader_Triangle.hlsl">
+      <Filter>04. ShaderFiles</Filter>
+    </FxCompile>
   </ItemGroup>
 </Project>

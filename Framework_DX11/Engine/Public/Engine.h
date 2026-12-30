@@ -55,6 +55,7 @@ private:
 	class CWindow*			m_pWindow				= { nullptr };
 	class CGraphic_Device*	m_pGraphic_Device		= { nullptr };
 	class CTimer*			m_pTimer				= { nullptr };				// 앞 장과의 간격을 재는 시계
+	class CTriangle*		m_pTriangle				= { nullptr };
 	_float4					m_vClearColor			= { 0.f, 0.f, 1.f, 1.f };	// 백 버퍼를 지우는 색.  처음은 파란색
 	_double					m_dFrameDelta			= {};						// 이번 장에 잰 간격 ( 초 ). 첫 장은 0.
 	_bool					m_bVSync				= { true };					// 모니터의 주사에 맞춰 내보내는가.
