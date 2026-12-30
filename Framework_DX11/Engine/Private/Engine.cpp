@@ -86,10 +86,13 @@ void CEngine::Draw_Frame()
 	// 4. 백 버퍼를 한 색으로 지운다.
 	m_pGraphic_Device->Clear_BackBuffer_View(m_vClearColor);
 
-	// 5. 자식이 더 그릴 것을 그 위에 그린다. 엔진의 것은 비어 있다.
+	// 5. 삼각형을 그린다.
+	m_pTriangle->Render(m_pGraphic_Device->Get_Context());
+
+	// 6. 자식이 더 그릴 것을 그 위에 그린다. 엔진의 것은 비어 있다.
 	Render();
 
-	// 6. 화면에 내보낸다. 
+	// 7. 화면에 내보낸다. 
 	m_hrDraw = m_pGraphic_Device->Present(m_bVSync);
 	if (FAILED(m_hrDraw))
 		return;

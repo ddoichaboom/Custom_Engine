@@ -147,6 +147,12 @@ HRESULT CGraphic_Device::Ready_BackBufferRenderTargetView()
 	if (FAILED(m_pDevice->CreateRenderTargetView(pBackBuffer.Get(), nullptr, m_pBackBufferRTV.ReleaseAndGetAddressOf())))
 		return E_FAIL;
 
+	D3D11_TEXTURE2D_DESC BackBufferDesc{};
+	pBackBuffer->GetDesc(&BackBufferDesc);
+
+	const D3D11_VIEWPORT Viewport = { 0.f, 0.f, (_float)BackBufferDesc.Width, (_float)BackBufferDesc.Height, 0.f, 1.f };
+	m_pContext->RSSetViewports(1, &Viewport);
+
 	return S_OK;
 }
 

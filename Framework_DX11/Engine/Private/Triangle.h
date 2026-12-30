@@ -13,14 +13,17 @@ private:
 
 public:
 	HRESULT						Initialize(ID3D11Device* pDevice);
+	void						Render(ID3D11DeviceContext* pContext);
 
 private:
 	HRESULT						Ready_Shaders(ID3D11Device* pDevice);
+	HRESULT						Ready_VertexBuffer(ID3D11Device* pDevice);
 
 private:
 	ComPtr<ID3D11VertexShader>  m_pVertexShader;
 	ComPtr<ID3D11PixelShader>   m_pPixelShader;
 	ComPtr<ID3D11InputLayout>   m_pInputLayout;
+	ComPtr<ID3D11Buffer>		m_pVertexBuffer;
 
 public:
 	static CTriangle*			Create(ID3D11Device* pDevice);

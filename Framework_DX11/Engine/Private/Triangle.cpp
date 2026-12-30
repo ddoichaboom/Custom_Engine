@@ -36,7 +36,24 @@ namespace
 
 HRESULT CTriangle::Initialize(ID3D11Device* pDevice)
 {
-	return Ready_Shaders(pDevice);
+	if (FAILED(Ready_Shaders(pDevice)))
+		return E_FAIL;
+
+	return Ready_VertexBuffer(pDevice);
+}
+
+void CTriangle::Render(ID3D11DeviceContext* pContext)
+{
+	const _uint iStride = sizeof(VTXCOLOR);
+	const _uint iOffset = 0;
+
+	pContext->IASetVertexBuffers(0, 1, m_pVertexBuffer.GetAddressOf(), &iStride, &iOffset);
+	pContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	pContext->IASetInputLayout(m_pInputLayout.Get());
+	pContext->VSSetShader(m_pVertexShader.Get(), nullptr, 0);
+	pContext->PSSetShader(m_pPixelShader.Get(), nullptr, 0);
+
+	pContext->Draw(3, 0);
 }
 
 HRESULT CTriangle::Ready_Shaders(ID3D11Device* pDevice)
@@ -65,6 +82,26 @@ HRESULT CTriangle::Ready_Shaders(ID3D11Device* pDevice)
 	return pDevice->CreateInputLayout(Elements, _countof(Elements), pVSCode->GetBufferPointer(), pVSCode->GetBufferSize(), m_pInputLayout.ReleaseAndGetAddressOf());
 }
 
+HRESULT CTriangle::Ready_VertexBuffer(ID3D11Device* pDevice)
+{
+	const VTXCOLOR Vertices[] =
+	{
+		{ { 0.f, 0.5f, 0.f }, { 1.f, 0.f, 0.f, 1.f } },
+		{ { 0.5f, -0.5f, 0.f }, { 0.f, 1.f, 0.f, 1.f } },
+		{ { -0.5f, -0.5f, 0.f }, { 1.f, 1.f, 0.f, 1.f } },
+	};
+
+	D3D11_BUFFER_DESC BufferDesc{};
+	BufferDesc.ByteWidth		= sizeof(Vertices);
+	BufferDesc.Usage			= D3D11_USAGE_IMMUTABLE;
+	BufferDesc.BindFlags		= D3D11_BIND_VERTEX_BUFFER;
+
+	D3D11_SUBRESOURCE_DATA InitialData{};
+	InitialData.pSysMem = Vertices;
+
+	return pDevice->CreateBuffer(&BufferDesc, &InitialData, m_pVertexBuffer.ReleaseAndGetAddressOf());
+}
+
 CTriangle* CTriangle::Create(ID3D11Device* pDevice)
 {
 	CTriangle* pInstance = new CTriangle();
@@ -81,6 +118,7 @@ void CTriangle::Free()
 {
 	__super::Free();
 
+	m_pVertexBuffer.Reset();
 	m_pInputLayout.Reset();
 	m_pPixelShader.Reset();
 	m_pVertexShader.Reset();
