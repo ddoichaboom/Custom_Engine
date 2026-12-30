@@ -1,7 +1,7 @@
 # 줄 끝을 고정한다. 기기마다 다른 core.autocrlf 설정과 상관없이 같은 결과가 나온다.
 * text=auto
 
-# C++ · 셰이더 소스 : UTF-8(BOM) + CRLF  ( .editorconfig 와 같은 규칙 )
+# C++ · 셰이더 소스 : UTF-8(BOM) + CRLF  ( .hlsl 만 BOM 없음. .editorconfig 와 같은 규칙 )
 *.h     text eol=crlf
 *.hpp   text eol=crlf
 *.inl   text eol=crlf

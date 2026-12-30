@@ -5,7 +5,7 @@ DirectX로 직접 만드는 게임 엔진 레포다. 포트폴리오로 공개�
 
 ## 인코딩과 줄 끝 (가장 흔한 사고)
 
-- 소스(`.h` · `.cpp` · `.hlsl`)는 모두 UTF-8(BOM 있음) + CRLF다. `.editorconfig`와 `.gitattributes`가 같은 규칙을 갖고 있다.
+- 소스(`.h` · `.cpp`)는 UTF-8(BOM 있음) + CRLF다. `.hlsl`만 BOM 없는 UTF-8 + CRLF다 (셰이더 컴파일러가 BOM을 읽지 못한다). `.editorconfig`와 `.gitattributes`가 같은 규칙을 갖고 있다.
 - 파일을 고칠 때 기존 인코딩 · BOM · 줄 끝을 그대로 둔다. 새 파일도 같은 규칙으로 만든다.
 - 한글 주석이 깨져 보이면 인코딩을 잘못 읽은 것이다. 저장하지 말고 알린다.
 - `.rc`는 UTF-16일 수 있다. 텍스트로 열어 고쳐 쓰지 않는다.
